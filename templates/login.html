@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House price prediction system | log in</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif;}
+        body{background:linear-gradient(135deg,#165DFF,#4080FF);height:100vh;display:flex;align-items:center;justify-content:center;}
+        .login-wrap{width:420px;background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.15);padding:45px;}
+        .login-wrap h2{text-align:center;color:#1d2129;margin-bottom:35px;font-weight:600;}
+        .input-item{margin-bottom:22px;}
+        .input-item input{width:100%;height:48px;padding:0 16px;border:1px solid #e5e6eb;border-radius:8px;font-size:15px;transition:0.3s;}
+        .input-item input:focus{border-color:#165DFF;outline:none;box-shadow:0 0 0 3px rgba(22,93,255,0.1);}
+        .login-btn{width:100%;height:48px;background:#165DFF;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer;transition:0.3s;}
+        .login-btn:hover{background:#0E42D2;}
+        .tips{margin-top:20px;text-align:center;color:#86909c;font-size:13px;}
+    </style>
+</head>
+<body>
+    <div class="login-wrap">
+        <h2>🏠 Intelligent housing price prediction and management system</h2>
+        <div class="input-item">
+            <input id="username" placeholder="Please enter your account">
+        </div>
+        <div class="input-item">
+            <input id="password" type="password" placeholder="Please enter the password">
+        </div>
+        <button class="login-btn" onclick="login()">Log in now</button>
+
+        <!-- 🔥 这里修复成 /register -->
+        <div style="margin-top:16px; text-align:center; font-size:14px;">
+            Don't have an account yet?
+            <a href="/register" style="color:#165DFF; text-decoration:none;">Register Now</a>
+        </div>
+
+        <div class="tips">administrator：admin / admin123 &nbsp; regular user：user1 / user123</div>
+    </div>
+
+    <script>
+async function login(){
+    let u = document.getElementById("username").value.trim();
+    let p = document.getElementById("password").value.trim();
+
+    if(!u || !p){
+        alert("账号密码不能为空！");
+        return;
+    }
+
+    let res = await fetch("/api/login",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({username:u,password:p})
+    });
+    let data = await res.json();
+
+    // ✅ 同时存 用户名 + 密码（关键修复）
+    localStorage.setItem("currentUser", u);
+    localStorage.setItem("currentPassword", p);
+
+    if(data.role === "admin"){
+        location.href = "/admin";
+    } else {
+        location.href = "/user";
+    }
+}
+</script>
+</body>
+</html>

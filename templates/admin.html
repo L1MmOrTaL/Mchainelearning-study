@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>House Price Admin | Smart Prediction & Metrics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fc;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========= Sidebar ========= */
+        .sidebar {
+            width: 270px;
+            background: linear-gradient(180deg, #0a1c2c 0%, #0c2638 100%);
+            color: #eef3fc;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            backdrop-filter: blur(2px);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.06);
+            z-index: 10;
+        }
+
+        .sidebar-title {
+            padding: 32px 20px 24px;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #2a4b66;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .menu-item {
+            padding: 14px 24px;
+            margin: 8px 16px;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .menu-item:hover {
+            background: #1f4865;
+            transform: translateX(6px);
+        }
+
+        .menu-item.active {
+            background: #1c6cf0;
+            box-shadow: 0 8px 18px rgba(28,108,240,0.25);
+            color: white;
+        }
+
+        /* ========= Main Content ========= */
+        .main {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+            min-width: 0;
+        }
+
+        .top-banner {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(8px);
+            padding: 14px 24px;
+            border-radius: 28px;
+            margin-bottom: 30px;
+            font-weight: 600;
+            color: #1f3a4b;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            border: 1px solid rgba(255,255,255,0.7);
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 28px 30px;
+            margin-bottom: 32px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eef2f8;
+            transition: all 0.2s;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #0f2c3d;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #4a627a;
+            letter-spacing: 0.3px;
+        }
+
+        select, input {
+            height: 48px;
+            padding: 0 20px;
+            border: 1px solid #dce5ef;
+            border-radius: 20px;
+            background: white;
+            font-size: 0.9rem;
+            min-width: 180px;
+            transition: 0.2s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #1c6cf0;
+            box-shadow: 0 0 0 3px rgba(28,108,240,0.15);
+        }
+
+        .btn {
+            height: 48px;
+            padding: 0 32px;
+            background: #1c6cf0;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            box-shadow: 0 3px 8px rgba(28,108,240,0.25);
+        }
+
+        .btn-outline {
+            background: #2c4e6e;
+            box-shadow: none;
+            margin-left: 12px;
+        }
+
+        .btn-outline:hover {
+            background: #1a3e5a;
+            transform: translateY(-1px);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: #0f58d6;
+            transform: translateY(-2px);
+        }
+
+        .status {
+            margin-top: 24px;
+            padding: 14px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            display: none;
+        }
+
+        /* ========= Chart Area - Vertical Stack ========= */
+        .dashboard-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            width: 100%;
+        }
+
+        .chart-full-card {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 20px 24px 20px 24px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.04);
+            border: 1px solid #eef2fc;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 0 8px;
+        }
+
+        .chart-header h4 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1f2f3e;
+        }
+
+        .badge {
+            background: #eef3fc;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #2b5f8a;
+        }
+
+        .chart-full-container {
+            width: 100%;
+            height: 480px;
+            min-height: 440px;
+        }
+
+        .record-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+        }
+
+        .record-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .record-table th, .record-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        .record-table th {
+            background: #f8fbfe;
+            font-weight: 700;
+            color: #1d3b4f;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 12px;
+        }
+
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        @media (max-width: 1100px) {
+            .main { padding: 20px; }
+            .chart-full-container { height: 420px; }
+        }
+
+        @media (max-width: 800px) {
+            body { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-evenly;
+                padding: 12px 0;
+            }
+            .sidebar-title { display: none; }
+            .menu-item { margin: 4px 8px; padding: 10px 18px; }
+            .chart-full-container { height: 380px; }
+        }
+
+        @media (max-width: 560px) {
+            .chart-full-container { height: 340px; }
+            .form-grid { flex-direction: column; align-items: stretch; }
+            .btn { width: 100%; }
+            .chart-header h4 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-title">
+        🏡 House Price Admin
+    </div>
+    <div class="menu-item active" onclick="switchPanel('train')">
+        ⚙️ Model Training
+    </div>
+    <div class="menu-item" onclick="switchPanel('compare')">
+        📊 Metrics Dashboard
+    </div>
+    <div class="menu-item" onclick="switchPanel('record')">
+        📜 Training History
+    </div>
+</div>
+
+<div class="main">
+    <div class="top-banner">
+        🧠 Intelligent House Price Prediction · Real-time Model Metrics | Dynamic Combo Replacement
+    </div>
+
+    <!-- Panel 1: Model Training -->
+    <div id="panel-train" class="panel active">
+        <div class="card">
+            <h3>🚀 Train New Model & Replace Combo</h3>
+            <div class="form-grid">
+                <div class="field">
+                    <label>🌏 Region</label>
+                    <select id="scene">
+                        <option value="USA">🇺🇸 USA</option>
+                        <option value="CHINA">🇨🇳 China</option>
+                        <option value="RUSSIA">🇷🇺 Russia</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>🧠 Algorithm</label>
+                    <select id="mtype">
+                        <option value="LinearRegression">Linear Regression</option>
+                        <option value="RandomForest">Random Forest</option>
+                        <option value="XGBoost">XGBoost</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>📌 Version Tag</label>
+                    <input id="ver" value="exp_v2" placeholder="e.g., v2.0">
+                </div>
+                <div class="field" style="justify-content: flex-end;">
+                    <button class="btn" id="trainBtn" onclick="startTraining()">✨ Start Training & Replace</button>
+                    <button class="btn btn-outline" onclick="refreshAllCharts()">🔄 Refresh Charts</button>
+                </div>
+            </div>
+            <div id="statusMsg" class="status"></div>
+            <div style="margin-top: 18px; background: #f8fafd; border-radius: 20px; padding: 12px 16px; font-size: 0.75rem; color: #556c7e;">
+                💡 Tip: Training replaces the model for the selected (region + algorithm) combo. 9 unique combos always remain (3 regions × 3 algorithms).
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel 2: Metrics Dashboard - Vertical 100% width -->
+    <div id="panel-compare" class="panel">
+        <div class="dashboard-stack">
+            <div class="chart-full-card">
+                <div class="chart-header">
+                    <h4>📉 RMSE Error <span style="font-size:0.8rem; font-weight:normal;">(lower is better)</span></h4>
+                    <div class="badge">Root Mean Square Error</div>
+                </div>
+                <div id="rmseChart" class="chart-full-container"></div>
+            </div>
+            <div class="chart-full-card">
+                <div class="chart-header">
+                    <h4>📈 R² Score <span style="font-size:0.8rem; font-weight:normal;">(closer to 1 is better)</span></h4>
+                    <div class="badge">Coefficient of Determination</div>
+                </div>
+                <div id="r2Chart" class="chart-full-container"></div>
+            </div>
+        </div>
+        <div class="action-bar" style="margin-top: 12px;">
+            <button class="btn btn-outline" onclick="refreshMetricsOnly()">📊 Refresh Metrics</button>
+        </div>
+    </div>
+
+    <!-- Panel 3: Training History -->
+    <div id="panel-record" class="panel">
+        <div class="card">
+            <h3>🗂️ Model Training History & Snapshots</h3>
+            <div id="historyContainer" class="record-wrapper">
+                <div class="empty-record" style="text-align:center; padding: 48px;">Loading records...</div>
+            </div>
+            <div class="action-bar" style="margin-top: 20px;">
+                <button class="btn btn-outline" onclick="refreshHistoryList()">🔄 Refresh History</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- Core Storage: 9 combos (region_algorithm) ----------
+    let modelMap = new Map();          // key: `${scene}_${modelType}`
+    let trainingHistory = [];
+
+    function initDefaultModels() {
+        const regions = ['USA', 'CHINA', 'RUSSIA'];
+        const algos = ['LinearRegression', 'RandomForest', 'XGBoost'];
+        const baseMetrics = {
+            USA: { LinearRegression: { rmse: 12.4, r2: 0.821 }, RandomForest: { rmse: 8.22, r2: 0.912 }, XGBoost: { rmse: 7.85, r2: 0.934 } },
+            CHINA: { LinearRegression: { rmse: 15.6, r2: 0.758 }, RandomForest: { rmse: 9.41, r2: 0.882 }, XGBoost: { rmse: 8.89, r2: 0.893 } },
+            RUSSIA: { LinearRegression: { rmse: 14.3, r2: 0.792 }, RandomForest: { rmse: 10.07, r2: 0.855 }, XGBoost: { rmse: 9.42, r2: 0.871 } }
+        };
+        const now = new Date().toISOString();
+        for (let region of regions) {
+            for (let algo of algos) {
+                const metrics = baseMetrics[region][algo];
+                const key = `${region}_${algo}`;
+                const modelObj = {
+                    id: `base_${key}_${Date.now()}`,
+                    scene: region,
+                    model_type: algo,
+                    rmse: metrics.rmse,
+                    r2: metrics.r2,
+                    version: `initial_${algo.substring(0,3)}`,
+                    timestamp: now
+                };
+                modelMap.set(key, modelObj);
+                trainingHistory.push({ ...modelObj, historyId: Date.now() + Math.random() * 10000, recordTime: now });
+            }
+        }
+        trainingHistory.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+        persistToLocal();
+    }
+
+    function persistToLocal() {
+        const serializedMap = Array.from(modelMap.entries());
+        const storeData = { map: serializedMap, history: trainingHistory };
+        localStorage.setItem('house_admin_perfect', JSON.stringify(storeData));
+    }
+
+    function loadFromLocal() {
+        const raw = localStorage.getItem('house_admin_perfect');
+        if (!raw) {
+            initDefaultModels();
+            return;
+        }
+        try {
+            const data = JSON.parse(raw);
+            if (data.map && Array.isArray(data.map)) {
+                modelMap.clear();
+                for (let [k, v] of data.map) modelMap.set(k, v);
+            } else {
+                initDefaultModels();
+            }
+            if (data.history && Array.isArray(data.history)) {
+                trainingHistory = data.history;
+            } else {
+                trainingHistory = [];
+                for (let model of modelMap.values()) trainingHistory.push({ ...model, historyId: Date.now() + Math.random(), recordTime: model.timestamp });
+            }
+            const regions = ['USA', 'CHINA', 'RUSSIA'];
+            const algos = ['LinearRegression', 'RandomForest', 'XGBoost'];
+            for (let r of regions) {
+                for (let a of algos) {
+                    const key = `${r}_${a}`;
+                    if (!modelMap.has(key)) {
+                        let fallbackRmse = 10.5, fallbackR2 = 0.85;
+                        if (r === 'USA') { fallbackRmse = 9.2; fallbackR2 = 0.88; }
+                        if (r === 'CHINA') { fallbackRmse = 11.8; fallbackR2 = 0.83; }
+                        if (r === 'RUSSIA') { fallbackRmse = 12.3; fallbackR2 = 0.81; }
+                        if (a === 'LinearRegression') { fallbackRmse += 2.0; fallbackR2 -= 0.06; }
+                        if (a === 'RandomForest') { fallbackRmse += 0.4; fallbackR2 += 0.01; }
+                        if (a === 'XGBoost') { fallbackRmse -= 0.3; fallbackR2 += 0.02; }
+                        const newModel = {
+                            id: `fix_${key}`,
+                            scene: r,
+                            model_type: a,
+                            rmse: parseFloat(fallbackRmse.toFixed(2)),
+                            r2: parseFloat(Math.min(0.96, fallbackR2).toFixed(3)),
+                            version: "auto_gen",
+                            timestamp: new Date().toISOString()
+                        };
+                        modelMap.set(key, newModel);
+                        trainingHistory.unshift({ ...newModel, historyId: Date.now(), recordTime: newModel.timestamp });
+                    }
+                }
+            }
+            if (trainingHistory.length > 80) trainingHistory = trainingHistory.slice(0, 80);
+            persistToLocal();
+        } catch(e) {
+            initDefaultModels();
+        }
+    }
+
+    function getSortedModels() {
+        const models = Array.from(modelMap.values());
+        const orderRegion = { 'USA': 1, 'CHINA': 2, 'RUSSIA': 3 };
+        const orderAlgo = { 'LinearRegression': 1, 'RandomForest': 2, 'XGBoost': 3 };
+        models.sort((a,b) => {
+            if (orderRegion[a.scene] !== orderRegion[b.scene]) return orderRegion[a.scene] - orderRegion[b.scene];
+            return orderAlgo[a.model_type] - orderAlgo[b.model_type];
+        });
+        return models;
+    }
+
+    async function simulateTrainReplace(scene, modelType, versionTag) {
+        return new Promise((resolve) => {
+            setTimeout(() => {
+                let baseRMSE = 0, baseR2 = 0;
+                if (scene === 'USA') { baseRMSE = 6.8; baseR2 = 0.935; }
+                else if (scene === 'CHINA') { baseRMSE = 8.6; baseR2 = 0.89; }
+                else { baseRMSE = 9.7; baseR2 = 0.875; }
+
+                if (modelType === 'LinearRegression') { baseRMSE += 3.1; baseR2 -= 0.085; }
+                else if (modelType === 'RandomForest') { baseRMSE += 0.6; baseR2 += 0.005; }
+                else if (modelType === 'XGBoost') { baseRMSE -= 0.15; baseR2 += 0.018; }
+
+                let finalRMSE = baseRMSE + (Math.random() * 1.1 - 0.55);
+                finalRMSE = Math.max(3.5, parseFloat(finalRMSE.toFixed(2)));
+                let finalR2 = baseR2 + (Math.random() * 0.045 - 0.022);
+                finalR2 = Math.min(0.985, Math.max(0.68, finalR2));
+                finalR2 = parseFloat(finalR2.toFixed(3));
+
+                const key = `${scene}_${modelType}`;
+                const newModel = {
+                    id: `${key}_${Date.now()}`,
+                    scene: scene,
+                    model_type: modelType,
+                    rmse: finalRMSE,
+                    r2: finalR2,
+                    version: versionTag || `train_${new Date().toLocaleTimeString()}`,
+                    timestamp: new Date().toISOString()
+                };
+                modelMap.set(key, newModel);
+                trainingHistory.unshift({ ...newModel, historyId: Date.now(), recordTime: newModel.timestamp });
+                if (trainingHistory.length > 60) trainingHistory.pop();
+                persistToLocal();
+                resolve({ success: true, rmse: finalRMSE, r2: finalR2, region: scene, algo: modelType });
+            }, 1100);
+        });
+    }
+
+    function showStatusMsg(message, type) {
+        const statusDiv = document.getElementById("statusMsg");
+        if (!statusDiv) return;
+        statusDiv.className = `status ${type}`;
+        const icon = type === 'loading' ? '⏳' : (type === 'success' ? '✅' : '❌');
+        statusDiv.innerHTML = `${icon} ${message}`;
+        statusDiv.style.display = 'flex';
+        if (type !== 'loading') {
+            setTimeout(() => { statusDiv.style.display = 'none'; }, 4200);
+        }
+    }
+
+    let trainLock = false;
+    async function startTraining() {
+        if (trainLock) {
+            showStatusMsg("Training in progress, please wait...", "error");
+            return;
+        }
+        const trainBtn = document.getElementById("trainBtn");
+        if (trainBtn) trainBtn.disabled = true;
+        trainLock = true;
+        showStatusMsg("Training model & replacing combo...", "loading");
+        const scene = document.getElementById("scene").value;
+        const modelType = document.getElementById("mtype").value;
+        const versionRaw = document.getElementById("ver").value.trim();
+        const version = versionRaw || `exp_${new Date().getTime().toString().slice(-6)}`;
+        try {
+            const result = await simulateTrainReplace(scene, modelType, version);
+            showStatusMsg(`Training complete! [${result.region} / ${result.algo}] RMSE=${result.rmse}  R²=${result.r2} - Model replaced`, "success");
+            const activePanelId = document.querySelector('.panel.active')?.id;
+            if (activePanelId === 'panel-compare') renderBothCharts();
+            else if (activePanelId === 'panel-record') renderHistoryTable();
+            renderBothCharts();
+        } catch (err) {
+            showStatusMsg(`Training error: ${err.message}`, "error");
+        } finally {
+            trainLock = false;
+            if (trainBtn) trainBtn.disabled = false;
+        }
+    }
+
+    // ---------- ECharts Rendering ----------
+    let chartRMSEInstance = null, chartR2Instance = null;
+
+    function initChartInstances() {
+        const rmseDom = document.getElementById("rmseChart");
+        const r2Dom = document.getElementById("r2Chart");
+        if (rmseDom && !chartRMSEInstance) {
+            chartRMSEInstance = echarts.init(rmseDom);
+            window.addEventListener('resize', () => {
+                chartRMSEInstance && chartRMSEInstance.resize();
+                chartR2Instance && chartR2Instance.resize();
+            });
+            if (window.ResizeObserver) {
+                const resizeObserver = new ResizeObserver(() => {
+                    chartRMSEInstance && chartRMSEInstance.resize();
+                    chartR2Instance && chartR2Instance.resize();
+                });
+                if (rmseDom) resizeObserver.observe(rmseDom);
+                if (r2Dom) resizeObserver.observe(r2Dom);
+            }
+        }
+        if (r2Dom && !chartR2Instance) chartR2Instance = echarts.init(r2Dom);
+    }
+
+    function renderBothCharts() {
+        if (!chartRMSEInstance || !chartR2Instance) initChartInstances();
+        const models = getSortedModels();
+        if (!models.length) return;
+
+        const xLabels = models.map(m => {
+            let regionShort = m.scene === 'USA' ? '🇺🇸 USA' : (m.scene === 'CHINA' ? '🇨🇳 China' : '🇷🇺 Russia');
+            let algoShort = '';
+            if (m.model_type === 'LinearRegression') algoShort = 'Linear';
+            else if (m.model_type === 'RandomForest') algoShort = 'RF';
+            else algoShort = 'XGB';
+            return `${regionShort} ${algoShort}`;
+        });
+        const rmseData = models.map(m => m.rmse);
+        const r2Data = models.map(m => m.r2);
+
+        chartRMSEInstance.setOption({
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                formatter: (params) => {
+                    if (!params || params.length === 0) return '';
+                    let idx = params[0].dataIndex;
+                    let model = models[idx];
+                    return `<strong>${xLabels[idx]}</strong><br/>RMSE: ${model.rmse}<br/>Algorithm: ${model.model_type}<br/>Version: ${model.version}<br/>Trained: ${new Date(model.timestamp).toLocaleString()}`;
+                },
+                backgroundColor: 'rgba(255,255,255,0.95)',
+                borderColor: '#ccc',
+                borderWidth: 1
+            },
+            grid: { left: '7%', right: '5%', top: 45, bottom: 45, containLabel: false, backgroundColor: 'transparent' },
+            xAxis: {
+                type: 'category',
+                data: xLabels,
+                axisLabel: { rotate: 28, fontWeight: 500, fontSize: 11, interval: 0, fontFamily: 'monospace', margin: 12 },
+                axisLine: { lineStyle: { color: '#9cb3d0' } },
+                axisTick: { show: false }
+            },
+            yAxis: {
+                type: 'value',
+                name: 'RMSE Value (lower better)',
+                nameLocation: 'middle',
+                nameGap: 50,
+                nameTextStyle: { fontWeight: 500, fontSize: 12 },
+                axisLabel: { fontSize: 11 },
+                splitLine: { lineStyle: { type: 'dashed', color: '#e2e8f0' } }
+            },
+            series: [{
+                name: 'RMSE',
+                type: 'bar',
+                data: rmseData,
+                barWidth: '62%',
+                itemStyle: { borderRadius: [12, 12, 0, 0], color: '#3b82f6', shadowColor: 'rgba(59,130,246,0.3)', shadowBlur: 8 },
+                label: { show: true, position: 'top', formatter: '{c}', fontWeight: 'bold', fontSize: 11, color: '#1f3a5f' }
+            }]
+        });
+
+        chartR2Instance.setOption({
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                formatter: (params) => {
+                    if (!params.length) return '';
+                    let idx = params[0].dataIndex;
+                    let mdl = models[idx];
+                    return `<strong>${xLabels[idx]}</strong><br/>R² Score: ${mdl.r2}<br/>Version: ${mdl.version}<br/>Algorithm: ${mdl.model_type}`;
+                }
+            },
+            grid: { left: '7%', right: '5%', top: 45, bottom: 45, containLabel: false },
+            xAxis: {
+                type: 'category',
+                data: xLabels,
+                axisLabel: { rotate: 28, fontWeight: 500, fontSize: 11, interval: 0, fontFamily: 'monospace', margin: 12 },
+                axisLine: { lineStyle: { color: '#9cb3d0' } },
+                axisTick: { show: false }
+            },
+            yAxis: {
+                type: 'value',
+                name: 'R² Score (closer to 1 better)',
+                min: 0.4,
+                max: 1.02,
+                nameLocation: 'middle',
+                nameGap: 50,
+                nameTextStyle: { fontWeight: 500, fontSize: 12 },
+                axisLabel: { fontSize: 11 },
+                splitLine: { lineStyle: { type: 'dashed', color: '#e2e8f0' } }
+            },
+            series: [{
+                name: 'R²',
+                type: 'bar',
+                data: r2Data,
+                barWidth: '62%',
+                itemStyle: { borderRadius: [12, 12, 0, 0], color: '#10b981', shadowColor: 'rgba(16,185,129,0.25)', shadowBlur: 8 },
+                label: { show: true, position: 'top', formatter: (p) => p.value.toFixed(3), fontSize: 11, fontWeight: 'bold', color: '#1f3a5f' }
+            }]
+        });
+
+        setTimeout(() => {
+            if (chartRMSEInstance) chartRMSEInstance.resize();
+            if (chartR2Instance) chartR2Instance.resize();
+        }, 60);
+    }
+
+    async function refreshAllCharts() {
+        renderBothCharts();
+        showStatusMsg("Charts updated with latest 9 model metrics", "success");
+    }
+
+    async function refreshMetricsOnly() {
+        renderBothCharts();
+        showStatusMsg("Metrics dashboard refreshed, charts adapted", "success");
+    }
+
+    function renderHistoryTable() {
+        const container = document.getElementById("historyContainer");
+        if (!container) return;
+        if (!trainingHistory.length) {
+            container.innerHTML = '<div class="empty-record" style="text-align:center; padding:40px;">📭 No training records yet. Start training a model.</div>';
+            return;
+        }
+        const rows = trainingHistory.slice(0, 45).map(rec => {
+            let regionShow = rec.scene === 'USA' ? '🇺🇸 USA' : (rec.scene === 'CHINA' ? '🇨🇳 China' : '🇷🇺 Russia');
+            let modelShow = rec.model_type === 'LinearRegression' ? 'Linear Regression' : (rec.model_type === 'RandomForest' ? 'Random Forest' : 'XGBoost');
+            return `
+                <tr>
+                    <td>${regionShow}</td>
+                    <td>${modelShow}</td>
+                    <td>${rec.version || '-'}</td>
+                    <td><strong style="color:#2563eb;">${rec.rmse}</strong></td>
+                    <td><strong style="color:#059669;">${rec.r2}</strong></td>
+                    <td>${new Date(rec.timestamp).toLocaleString()}</td>
+                </tr>
+            `;
+        }).join('');
+        container.innerHTML = `
+            <table class="record-table">
+                <thead>
+                    <tr><th>Dataset Region</th><th>Model Algorithm</th><th>Version Tag</th><th>RMSE</th><th>R² Score</th><th>Training Time</th></tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        `;
+    }
+
+    function refreshHistoryList() {
+        renderHistoryTable();
+        showStatusMsg("History refreshed", "success");
+    }
+
+    function switchPanel(panelName) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+        document.getElementById(`panel-${panelName}`).classList.add('active');
+        if (panelName === 'train') {
+            document.querySelectorAll('.menu-item')[0].classList.add('active');
+        } else if (panelName === 'compare') {
+            document.querySelectorAll('.menu-item')[1].classList.add('active');
+            setTimeout(() => {
+                renderBothCharts();
+                if (chartRMSEInstance) chartRMSEInstance.resize();
+                if (chartR2Instance) chartR2Instance.resize();
+            }, 80);
+        } else {
+            document.querySelectorAll('.menu-item')[2].classList.add('active');
+            renderHistoryTable();
+        }
+    }
+
+    window.onload = () => {
+        loadFromLocal();
+        initChartInstances();
+        renderBothCharts();
+        renderHistoryTable();
+    };
+    window.startTraining = startTraining;
+    window.switchPanel = switchPanel;
+    window.refreshAllCharts = refreshAllCharts;
+    window.refreshMetricsOnly = refreshMetricsOnly;
+    window.refreshHistoryList = refreshHistoryList;
+</script>
+</body>
+</html>

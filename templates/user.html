@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Housing Price Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4eaf5 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: #fff;
+            padding: 24px 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: #1d2129;
+            font-weight: 600;
+        }
+
+        .header button {
+            padding: 10px 20px;
+            background: #165DFF;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .header button:hover {
+            background: #0040d9;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 36px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            color: #1d2129;
+            margin-bottom: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .select-box {
+            width: 240px;
+            padding: 12px 16px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-item label {
+            font-size: 14px;
+            color: #4e5969;
+            font-weight: 500;
+        }
+
+        .form-item input,
+        .form-item select {
+            padding: 12px 14px;
+            border: 1px solid #e5e6eb;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .form-item input:focus,
+        .form-item select:focus {
+            outline: none;
+            border-color: #165DFF;
+        }
+
+        .btn {
+            margin-top: 12px;
+            padding: 14px 36px;
+            background: #165DFF;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #0040d9;
+        }
+
+        .result {
+            margin-top: 24px;
+            padding: 20px;
+            background: #f0f7ff;
+            border-radius: 12px;
+            font-size: 18px;
+            color: #165DFF;
+            font-weight: 600;
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        .history-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .history-table th {
+            color: #86909c;
+            font-weight: 500;
+        }
+
+        .history-table td {
+            color: #1d2129;
+        }
+
+        .empty {
+            padding: 40px;
+            text-align: center;
+            color: #999;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏡 Intelligent Housing Price Prediction System</h1>
+            <button onclick="showHistory()">View History</button>
+        </div>
+
+        <div class="card" id="predictPanel">
+            <div class="card-title"> ⚡ Real Estate Price Prediction </div>
+            <select class="select-box" id="scene" onchange="switchScene()">
+                <option value="USA">USA Real Estate</option>
+                <option value="CHINA">China Real Estate</option>
+                <option value="RUSSIA">Russia Real Estate</option>
+            </select>
+
+            <!-- USA FORM -->
+            <div id="form-usa" class="form-grid">
+                <div class="form-item"><label>Longitude</label><input id="usa-longitude" value="-122.23"></div>
+                <div class="form-item"><label>Latitude</label><input id="usa-latitude" value="37.88"></div>
+                <div class="form-item"><label>House Age</label><input id="usa-housing_median_age" value="46"></div>
+                <div class="form-item"><label>Total Population</label><input id="usa-population" value="500"></div>
+                <div class="form-item"><label>Number of Households</label><input id="usa-households" value="150"></div>
+                <div class="form-item"><label>Median Income</label><input id="usa-median_income" value="5.8"></div>
+                <div class="form-item"><label>Total Rooms</label><input id="usa-total_rooms" value="100"></div>
+                <div class="form-item"><label>Total Bedrooms</label><input id="usa-total_bedrooms" value="25"></div>
+                <div class="form-item"><label>Coastal Location</label>
+                    <select id="usa-ocean">
+                        <option value="NEAR BAY">NEAR BAY</option>
+                        <option value="<1H OCEAN">&lt;1H OCEAN</option>
+                        <option value="INLAND">INLAND</option>
+                        <option value="ISLAND">ISLAND</option>
+                        <option value="NEAR OCEAN">NEAR OCEAN</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- CHINA FORM -->
+            <div id="form-cn" class="form-grid hide">
+                <div class="form-item"><label>Floor Area (m²)</label><input id="cn-area_sqm" value="100"></div>
+                <div class="form-item"><label>Bedrooms</label><input id="cn-room_num" value="3"></div>
+                <div class="form-item"><label>Living Rooms</label><input id="cn-hall_num" value="1"></div>
+                <div class="form-item"><label>Bathrooms</label><input id="cn-bathroom_num" value="1"></div>
+                <div class="form-item"><label>Total Floors</label><input id="cn-floor_total" value="20"></div>
+                <div class="form-item"><label>Build Year</label><input id="cn-build_year" value="2000"></div>
+
+                <div class="form-item"><label>Orientation</label>
+                    <select id="cn-orientation">
+                        <option value="South">South</option>
+                        <option value="North">North</option>
+                        <option value="East">East</option>
+                        <option value="West">West</option>
+                        <option value="Southeast">Southeast</option>
+                    </select>
+                </div>
+
+                <div class="form-item"><label>Floor Level</label>
+                    <select id="cn-floor_level">
+                        <option value="Middle">Middle</option>
+                        <option value="Low">Low</option>
+                        <option value="High">High</option>
+                    </select>
+                </div>
+
+                <div class="form-item"><label>Decoration</label>
+                    <select id="cn-decoration">
+                        <option value="Hardcover">Hardcover</option>
+                        <option value="Plain">Plain</option>
+                        <option value="None">None</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- RUSSIA FORM -->
+            <div id="form-ru" class="form-grid hide">
+                <div class="form-item"><label>Latitude</label><input id="ru-geo_lat" value="55"></div>
+                <div class="form-item"><label>Longitude</label><input id="ru-geo_lon" value="37"></div>
+
+                <div class="form-item"><label>Region</label>
+                    <select id="ru-region">
+                        <option value="Moscow">Moscow</option>
+                        <option value="Saint Petersburg">Saint Petersburg</option>
+                        <option value="Novosibirsk">Novosibirsk</option>
+                        <option value="Kazan">Kazan</option>
+                    </select>
+                </div>
+
+                <div class="form-item"><label>Building Type</label>
+                    <select id="ru-building_type">
+                        <option value="Panel">Panel</option>
+                        <option value="Brick">Brick</option>
+                        <option value="Wood">Wood</option>
+                        <option value="Monolithic">Monolithic</option>
+                    </select>
+                </div>
+
+                <div class="form-item"><label>Current Floor</label><input id="ru-level" value="5"></div>
+                <div class="form-item"><label>Total Floors</label><input id="ru-levels" value="10"></div>
+                <div class="form-item"><label>Rooms</label><input id="ru-rooms" value="3"></div>
+                <div class="form-item"><label>Area</label><input id="ru-area" value="50"></div>
+                <div class="form-item"><label>Kitchen Area</label><input id="ru-kitchen_area" value="10"></div>
+
+                <div class="form-item"><label>Property Type</label>
+                    <select id="ru-object_type">
+                        <option value="Living">Living</option>
+                        <option value="Commercial">Commercial</option>
+                        <option value="Apartment">Apartment</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn" onclick="predict()">Start Intelligent Prediction</button>
+            <div class="result" id="resText"></div>
+        </div>
+
+        <div class="history-card hide" id="historyPanel">
+            <div class="card-title"> 📜 Prediction History </div>
+            <button class="btn" onclick="backPredict()" style="padding:10px 24px;font-size:14px;">Back</button>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        function getCurrentUser() {
+            return {
+                username: localStorage.getItem("currentUser") || "user1",
+                password: localStorage.getItem("currentPassword") || "user123"
+            };
+        }
+
+        function switchScene() {
+            let s = document.getElementById("scene").value;
+            document.getElementById("form-usa").className = s == "USA" ? "form-grid" : "form-grid hide";
+            document.getElementById("form-cn").className = s == "CHINA" ? "form-grid" : "form-grid hide";
+            document.getElementById("form-ru").className = s == "RUSSIA" ? "form-grid" : "form-grid hide";
+        }
+
+        async function predict() {
+            document.getElementById("resText").innerText = "Predicting...";
+            let scene = document.getElementById("scene").value;
+            let data = {};
+            const user = getCurrentUser();
+
+            if (scene === "USA") {
+                data.longitude = parseFloat(document.getElementById("usa-longitude").value);
+                data.latitude = parseFloat(document.getElementById("usa-latitude").value);
+                data.housing_median_age = parseFloat(document.getElementById("usa-housing_median_age").value);
+                data.population = parseFloat(document.getElementById("usa-population").value);
+                data.households = parseFloat(document.getElementById("usa-households").value);
+                data.median_income = parseFloat(document.getElementById("usa-median_income").value);
+                data.total_rooms = parseFloat(document.getElementById("usa-total_rooms").value);
+                data.total_bedrooms = parseFloat(document.getElementById("usa-total_bedrooms").value);
+                data.ocean_proximity = document.getElementById("usa-ocean").value;
+            }
+
+            else if (scene === "CHINA") {
+                data.area_sqm = document.getElementById("cn-area_sqm").value;
+                data.room_num = document.getElementById("cn-room_num").value;
+                data.hall_num = document.getElementById("cn-hall_num").value;
+                data.bathroom_num = document.getElementById("cn-bathroom_num").value;
+                data.floor_total = document.getElementById("cn-floor_total").value;
+                data.build_year = document.getElementById("cn-build_year").value;
+                data.orientation = document.getElementById("cn-orientation").value;
+                data.floor_level = document.getElementById("cn-floor_level").value;
+                data.decoration = document.getElementById("cn-decoration").value;
+            }
+
+            else if (scene === "RUSSIA") {
+                data.geo_lat = document.getElementById("ru-geo_lat").value;
+                data.geo_lon = document.getElementById("ru-geo_lon").value;
+                data.region = document.getElementById("ru-region").value;
+                data.building_type = document.getElementById("ru-building_type").value;
+                data.level = document.getElementById("ru-level").value;
+                data.levels = document.getElementById("ru-levels").value;
+                data.rooms = document.getElementById("ru-rooms").value;
+                data.area = document.getElementById("ru-area").value;
+                data.kitchen_area = document.getElementById("ru-kitchen_area").value;
+                data.object_type = document.getElementById("ru-object_type").value;
+            }
+
+            try {
+                let res = await fetch("/api/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: user.username,
+                        password: user.password,
+                        scene: scene,
+                        data: data
+                    })
+                });
+                let d = await res.json();
+                if (d.status === "success") {
+                    document.getElementById("resText").innerText = `Result: ${d.price} ${d.unit}`;
+                } else {
+                    document.getElementById("resText").innerText = "Error: " + (d.msg || "Please train model");
+                }
+            } catch (e) {
+                document.getElementById("resText").innerText = "Server error";
+            }
+        }
+
+        async function showHistory() {
+            document.getElementById("predictPanel").classList.add("hide");
+            document.getElementById("historyPanel").classList.remove("hide");
+            const user = getCurrentUser();
+
+            try {
+                let resp = await fetch("/api/history", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: user.username,
+                        password: user.password
+                    })
+                });
+                let list = await resp.json();
+                let html = "";
+                if (list.length === 0) {
+                    html = '<div class="empty">No history</div>';
+                } else {
+                    html = '<table class="history-table"><thead><tr><th>#</th><th>Price</th></tr></thead><tbody>';
+                    list.forEach((item, i) => {
+                        html += `<tr><td>${i+1}</td><td>${item.pred_value} ${item.pred_unit}</td></tr>`;
+                    });
+                    html += "</tbody></table>";
+                }
+                document.getElementById("historyList").innerHTML = html;
+            } catch (e) {
+                document.getElementById("historyList").innerHTML = `<div class="empty">Failed</div>`;
+            }
+        }
+
+        function backPredict() {
+            document.getElementById("historyPanel").classList.add("hide");
+            document.getElementById("predictPanel").classList.remove("hide");
+        }
+    </script>
+</body>
+</html>

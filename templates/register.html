@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Smart Housing Price Prediction System</title>
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family: "Microsoft YaHei","Segoe UI",sans-serif;
+        }
+        body{
+            background:linear-gradient(135deg,#f5f7fa 0%,#e4eaf5 100%);
+            height:100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        .box{
+            background:white;
+            width:420px;
+            padding:40px;
+            border-radius:16px;
+            box-shadow:0 4px 20px rgba(0,0,0,0.06);
+        }
+        .title{
+            font-size:24px;
+            font-weight:600;
+            margin-bottom:6px;
+            color:#1d2129;
+        }
+        .sub{
+            color:#86909c;
+            margin-bottom:30px;
+            font-size:14px;
+        }
+        .item{
+            margin-bottom:20px;
+        }
+        .item label{
+            display:block;
+            margin-bottom:6px;
+            font-size:14px;
+            color:#4e5969;
+        }
+        .item input{
+            width:100%;
+            padding:12px 14px;
+            border:1px solid #e5e6eb;
+            border-radius:8px;
+            font-size:15px;
+        }
+        .btn{
+            width:100%;
+            padding:14px;
+            background:#165DFF;
+            color:white;
+            border:none;
+            border-radius:8px;
+            font-size:16px;
+            margin-top:10px;
+            cursor:pointer;
+        }
+        .btn:hover{
+            background:#0040d9;
+        }
+        .tip{
+            margin-top:16px;
+            text-align:center;
+            font-size:14px;
+            color:#86909c;
+        }
+        .tip a{
+            color:#165DFF;
+            text-decoration:none;
+        }
+        #msg{
+            margin-top:12px;
+            text-align:center;
+            font-size:14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <div class="title">User Registration</div>
+        <div class="sub">Create your account</div>
+        <div class="item">
+            <label>Username</label>
+            <input id="username" placeholder="Please enter your username">
+        </div>
+        <div class="item">
+            <label>password</label>
+            <input id="password" type="password" placeholder="Please enter the password">
+        </div>
+
+        <button class="btn" onclick="register()">Register Now</button>
+        <div id="msg"></div>
+
+        <!-- 🔥 返回登录（跳转到 /）-->
+        <div class="tip">
+            Already have an account?
+            <a href="/">Return to login</a>
+        </div>
+    </div>
+
+    <script>
+        async function register(){
+            let user = document.getElementById("username").value.trim();
+            let pwd = document.getElementById("password").value.trim();
+            let msg = document.getElementById("msg");
+
+            if(!user || !pwd){
+                msg.innerText = "The username and password cannot be empty";
+                msg.style.color = "red";
+                return;
+            }
+
+            let res = await fetch("/api/register",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({ username:user, password:pwd })
+            });
+
+            let data = await res.json();
+            if(data.status === "success"){
+                msg.innerText = "registered successfully About to return to login ..";
+                msg.style.color = "#00b42a";
+                // 🔥 自动跳回登录页
+                setTimeout(()=>{
+                    window.location.href = "/";
+                }, 2000);
+            }else{
+                msg.innerText = data.msg;
+                msg.style.color = "red";
+            }
+        }
+    </script>
+</body>
+</html>
